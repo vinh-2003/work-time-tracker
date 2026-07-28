@@ -6,7 +6,7 @@ import { useProfile } from '../hooks/useProfile';
 import { exportToZalo } from '../utils/exportBiller';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent } from '../components/ui/Card';
-import { cn } from '../lib/utils';
+import { cn, formatCurrency } from '../lib/utils';
 
 export default function Statistics() {
   const [filter, setFilter] = useState<'week' | 'month' | 'all'>('month');
@@ -67,7 +67,7 @@ export default function Statistics() {
               <span className="text-sm font-medium">Tổng thu nhập</span>
             </div>
             <div className="text-3xl font-bold">
-              {Math.floor(stats.totalAmount).toLocaleString('vi-VN')} đ
+              {formatCurrency(stats.totalAmount)} đ
             </div>
           </CardContent>
         </Card>
@@ -114,10 +114,10 @@ export default function Statistics() {
                     </div>
                     <div className="text-right">
                       <div className="font-bold text-primary text-lg">
-                        {Math.floor(shift.totalAmount).toLocaleString('vi-VN')} đ
+                        {formatCurrency(shift.totalAmount)} đ
                       </div>
                       <div className="text-xs text-muted-foreground mt-0.5">
-                        {shift.rate.toLocaleString('vi-VN')} đ/h
+                        {formatCurrency(shift.rate)} đ/h
                       </div>
                     </div>
                   </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTimer } from '../hooks/useTimer';
 import { Play, Square, Plus, AlertCircle } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn, formatCurrency } from '../lib/utils';
 import { Button } from '../components/ui/Button';
 import ManualEntryModal from '../components/timer/ManualEntryModal';
 
@@ -62,7 +62,7 @@ export default function Work() {
               Tạm tính
             </div>
             <div className="text-3xl font-bold text-primary tabular-nums mt-1">
-              {Math.floor(currentAmount).toLocaleString('vi-VN')} đ
+              {formatCurrency(currentAmount)} đ
             </div>
           </div>
         </div>

@@ -2,6 +2,36 @@ import { useState, useEffect } from 'react';
 import db from '../db/database';
 import { useLiveQuery } from 'dexie-react-hooks';
 
+const sendTimerNotification = (isStarting: boolean) => {
+  if (!('Notification' in window)) return;
+  
+  const title = isStarting ? '⏱️ Đang đếm giờ làm việc' : '✅ Đã kết thúc ca làm';
+  const options: NotificationOptions = {
+    body: isStarting ? 'Đồng hồ đang chạy, thu nhập của bạn đang được tự động tính toán.' : 'Ca làm việc đã được lưu lại thành công.',
+    icon: '/pwa-192x192.png',
+    tag: 'timer-status',
+    requireInteraction: isStarting, // Keeps the notification visible until user interacts if supported
+  };
+
+  if (Notification.permission === 'granted') {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(reg => {
+        reg.showNotification(title, options);
+      }).catch(() => {
+        new Notification(title, options);
+      });
+    } else {
+      new Notification(title, options);
+    }
+  } else if (Notification.permission !== 'denied') {
+    Notification.requestPermission().then(permission => {
+      if (permission === 'granted') {
+        sendTimerNotification(isStarting);
+      }
+    });
+  }
+};
+
 export function useTimer() {
   const [elapsedMs, setElapsedMs] = useState(0);
   
@@ -51,12 +81,14 @@ export function useTimer() {
         isTracking: false,
         currentStartTime: null
       });
+      sendTimerNotification(false);
     } else {
       // Start tracking
       await db.appState.update('current_timer', {
         isTracking: true,
         currentStartTime: Date.now()
       });
+      sendTimerNotification(true);
     }
   };
 
