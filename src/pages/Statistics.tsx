@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
-import { Calendar, Clock, DollarSign, Share2, Trash2, Edit2 } from 'lucide-react';
+import { Calendar, Clock, DollarSign, FileText, Trash2, Edit2 } from 'lucide-react';
 import { useShifts } from '../hooks/useShifts';
 import { useProfile } from '../hooks/useProfile';
-import { exportToZalo } from '../lib/exportBiller';
+import { exportToPDF } from '../lib/exportBiller';
 import { Button, Card, CardContent } from '../components/ui';
 import { cn, formatCurrency } from '../lib/utils';
 import EditShiftModal from '../components/timer/EditShiftModal';
@@ -20,7 +20,7 @@ export default function Statistics() {
   const handleExport = () => {
     if (!profile) return;
     const periodText = filter === 'week' ? '7 ngày qua' : (filter === 'month' ? 'Tháng này' : 'Tất cả');
-    exportToZalo(shifts, profile, periodText);
+    exportToPDF(shifts, profile, periodText);
   };
 
   const handleDelete = async (id?: number) => {
@@ -53,10 +53,10 @@ export default function Statistics() {
           onClick={handleExport}
           variant="secondary"
           size="sm"
-          className="rounded-full flex gap-2 font-medium"
+          className="rounded-full flex gap-2 font-medium bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 hover:text-emerald-700 border-emerald-500/20"
         >
-          <Share2 size={16} />
-          Xuất Zalo
+          <FileText size={16} />
+          Xuất PDF
         </Button>
       </div>
 
