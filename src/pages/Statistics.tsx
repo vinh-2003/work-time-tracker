@@ -3,25 +3,27 @@ import dayjs from 'dayjs';
 import { Calendar, Clock, DollarSign, FileText, Trash2, Edit2 } from 'lucide-react';
 import { useShifts } from '../hooks/useShifts';
 import { useProfile } from '../hooks/useProfile';
-import { exportToPDF } from '../lib/exportBiller';
-import { Button, Card, CardContent, ConfirmModal } from '../components/ui';
+import { Button, Card, CardContent, ConfirmModal, Input } from '../components/ui';
 import { cn, formatCurrency } from '../lib/utils';
 import EditShiftModal from '../components/timer/EditShiftModal';
+import StatisticsCharts from '../components/timer/StatisticsCharts';
+import ExportPDFModal from '../components/timer/ExportPDFModal';
+import { Search } from 'lucide-react';
 import type { Shift } from '../types';
 
 export default function Statistics() {
   const [filter, setFilter] = useState<'week' | 'month' | 'all'>('month');
   
-  const { shifts, stats, deleteShift } = useShifts(filter);
+  const { shifts, allShifts, stats, deleteShift } = useShifts(filter);
   const { profile } = useProfile();
 
   const [editingShift, setEditingShift] = useState<Shift | null>(null);
   const [shiftToDelete, setShiftToDelete] = useState<number | null>(null);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleExport = () => {
-    if (!profile) return;
-    const periodText = filter === 'week' ? '7 ngày qua' : (filter === 'month' ? 'Tháng này' : 'Tất cả');
-    exportToPDF(shifts, profile, periodText);
+    setIsExportModalOpen(true);
   };
 
   const confirmDelete = async () => {
@@ -31,10 +33,38 @@ export default function Statistics() {
     setShiftToDelete(null);
   };
 
+  // Filter shifts based on search query
+  const displayShifts = useMemo(() => {
+    if (!searchQuery.trim()) return shifts;
+    const query = searchQuery.toLowerCase();
+    return shifts.filter(s => 
+      (s.note || '').toLowerCase().includes(query) ||
+      formatCurrency(s.totalAmount).includes(query) ||
+      formatCurrency(s.rate).includes(query)
+    );
+  }, [shifts, searchQuery]);
+
+  // Recalculate stats for displayShifts (if search is active)
+  const displayStats = useMemo(() => {
+    if (!searchQuery.trim()) return stats;
+    let totalMinutes = 0;
+    let totalAmount = 0;
+    displayShifts.forEach(shift => {
+      totalMinutes += shift.durationMinutes;
+      totalAmount += shift.totalAmount;
+    });
+    return {
+      totalShifts: displayShifts.length,
+      hours: Math.floor(totalMinutes / 60),
+      minutes: totalMinutes % 60,
+      totalAmount
+    };
+  }, [displayShifts, stats, searchQuery]);
+
   // Group shifts by Date (e.g. '28/07/2026')
   const groupedShifts = useMemo(() => {
     const groups: Record<string, Shift[]> = {};
-    shifts.forEach(shift => {
+    displayShifts.forEach(shift => {
       const dateStr = dayjs(shift.startTime).format('DD/MM/YYYY');
       if (!groups[dateStr]) {
         groups[dateStr] = [];
@@ -42,7 +72,7 @@ export default function Statistics() {
       groups[dateStr].push(shift);
     });
     return groups;
-  }, [shifts]);
+  }, [displayShifts]);
 
   const groupKeys = Object.keys(groupedShifts);
 
@@ -86,7 +116,7 @@ export default function Statistics() {
               <span className="text-sm font-medium">Tổng thu nhập</span>
             </div>
             <div className="text-3xl font-bold">
-              {formatCurrency(stats.totalAmount)} đ
+              {formatCurrency(displayStats.totalAmount)} đ
             </div>
           </CardContent>
         </Card>
@@ -97,7 +127,7 @@ export default function Statistics() {
               <Calendar size={16} />
               <span className="text-xs font-medium uppercase tracking-wider">Tổng ca</span>
             </div>
-            <div className="text-xl font-bold">{stats.totalShifts} ca</div>
+            <div className="text-xl font-bold">{displayStats.totalShifts} ca</div>
           </CardContent>
         </Card>
         
@@ -107,14 +137,34 @@ export default function Statistics() {
               <Clock size={16} />
               <span className="text-xs font-medium uppercase tracking-wider">Thời gian</span>
             </div>
-            <div className="text-xl font-bold">{stats.hours}h {stats.minutes}p</div>
+            <div className="text-xl font-bold">{displayStats.hours}h {displayStats.minutes}p</div>
           </CardContent>
         </Card>
       </div>
 
+      {/* Charts */}
+      {!searchQuery.trim() && <StatisticsCharts shifts={shifts} />}
+
       {/* List Grouped by Date */}
       <div>
-        <h2 className="text-lg font-semibold mb-4 text-foreground">Lịch sử ca làm</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-foreground">Lịch sử ca làm</h2>
+        </div>
+        
+        {/* Search Bar */}
+        <div className="relative mb-6">
+          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-muted-foreground">
+            <Search size={18} />
+          </div>
+          <Input 
+            type="text" 
+            placeholder="Tìm kiếm theo ghi chú, số tiền..." 
+            className="pl-10 h-11 bg-card border-border shadow-sm rounded-xl"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
         <div className="space-y-6 pb-20">
           {groupKeys.length === 0 ? (
             <div className="text-center py-10 text-muted-foreground">
@@ -200,6 +250,13 @@ export default function Statistics() {
         description="Bạn có chắc chắn muốn xóa ca làm này? Hành động này không thể hoàn tác."
         confirmText="Xóa ca"
         isDanger={true}
+      />
+
+      <ExportPDFModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        allShifts={allShifts}
+        profile={profile || null}
       />
     </div>
   );
