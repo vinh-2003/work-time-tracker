@@ -128,8 +128,8 @@ export default function StatisticsCharts({ shifts, filter }: Props) {
           <CardContent className="p-4 h-[250px]">
             <h3 className="text-sm font-semibold mb-4 text-foreground/80">Thời gian làm (Giờ)</h3>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={barData} margin={{ top: 10, right: 10, left: -25, bottom: 5 }}>
-                <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
+              <BarChart data={barData} margin={{ top: 10, right: 10, left: -25, bottom: 15 }}>
+                <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} tick={{ dy: 5 }} />
                 <YAxis fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip 
                   cursor={{ fill: 'transparent' }}

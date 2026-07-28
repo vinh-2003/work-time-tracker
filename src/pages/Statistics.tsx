@@ -143,7 +143,7 @@ export default function Statistics() {
       </div>
 
       {/* Charts */}
-      {!searchQuery.trim() && <StatisticsCharts shifts={shifts} filter={filter} />}
+      <StatisticsCharts shifts={shifts} filter={filter} />
 
       {/* List Grouped by Date */}
       <div>
