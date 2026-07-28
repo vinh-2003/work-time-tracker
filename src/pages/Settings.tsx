@@ -43,15 +43,24 @@ export default function Settings() {
       };
       
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      // Use .txt extension for better Android Web Share compatibility, or fallback to download
       const file = new File([blob], `WorkTimeTracker_Backup_${new Date().getTime()}.json`, { type: 'application/json' });
       
+      let isShared = false;
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'Sao lưu Dữ liệu',
-          text: 'Dữ liệu đếm giờ làm việc của tôi'
-        });
-      } else {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Sao lưu Dữ liệu',
+            text: 'Dữ liệu đếm giờ làm việc của tôi'
+          });
+          isShared = true;
+        } catch (shareErr) {
+          console.warn('Share API failed or user cancelled, falling back to download', shareErr);
+        }
+      } 
+      
+      if (!isShared) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -63,6 +72,7 @@ export default function Settings() {
       }
     } catch (err) {
       console.error('Error exporting data', err);
+      alert('Đã xảy ra lỗi khi sao lưu dữ liệu.');
     }
   };
 
