@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Save, Download, Upload, Moon, Sun, MonitorSmartphone } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
 import { useShifts } from '../hooks/useShifts';
-import { Button, Input } from '../components/ui';
+import { Button, Input, ConfirmModal } from '../components/ui';
 import { cn, formatCurrency } from '../lib/utils';
 import db from '../db/database';
 
@@ -13,6 +13,7 @@ export default function Settings() {
   const [name, setName] = useState('');
   const [rate, setRate] = useState('');
   const [bank, setBank] = useState('');
+  const [isRestoreConfirmOpen, setIsRestoreConfirmOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -195,11 +196,7 @@ export default function Settings() {
             </button>
             
             <button 
-              onClick={() => {
-                if (confirm('CẢNH BÁO: Việc khôi phục sẽ xóa TOÀN BỘ dữ liệu hiện tại của bạn và thay thế bằng dữ liệu từ file.\n\nBạn có chắc chắn muốn tiếp tục?')) {
-                  fileInputRef.current?.click();
-                }
-              }}
+              onClick={() => setIsRestoreConfirmOpen(true)}
               className="flex items-center justify-between w-full p-4 rounded-xl border border-border bg-card hover:bg-muted/50 transition-colors"
             >
               <div className="flex items-center gap-3">
@@ -222,6 +219,16 @@ export default function Settings() {
           </div>
         </section>
       </div>
+
+      <ConfirmModal
+        isOpen={isRestoreConfirmOpen}
+        onClose={() => setIsRestoreConfirmOpen(false)}
+        onConfirm={() => fileInputRef.current?.click()}
+        title="Cảnh báo Khôi phục dữ liệu"
+        description="Việc khôi phục sẽ XÓA TOÀN BỘ dữ liệu hiện tại của bạn và thay thế bằng dữ liệu từ file. Bạn có chắc chắn muốn tiếp tục?"
+        confirmText="Vẫn Khôi phục"
+        isDanger={true}
+      />
     </div>
   );
 }

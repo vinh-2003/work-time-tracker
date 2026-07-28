@@ -4,7 +4,7 @@ import { Calendar, Clock, DollarSign, FileText, Trash2, Edit2 } from 'lucide-rea
 import { useShifts } from '../hooks/useShifts';
 import { useProfile } from '../hooks/useProfile';
 import { exportToPDF } from '../lib/exportBiller';
-import { Button, Card, CardContent } from '../components/ui';
+import { Button, Card, CardContent, ConfirmModal } from '../components/ui';
 import { cn, formatCurrency } from '../lib/utils';
 import EditShiftModal from '../components/timer/EditShiftModal';
 import type { Shift } from '../types';
@@ -16,6 +16,7 @@ export default function Statistics() {
   const { profile } = useProfile();
 
   const [editingShift, setEditingShift] = useState<Shift | null>(null);
+  const [shiftToDelete, setShiftToDelete] = useState<number | null>(null);
 
   const handleExport = () => {
     if (!profile) return;
@@ -23,12 +24,11 @@ export default function Statistics() {
     exportToPDF(shifts, profile, periodText);
   };
 
-  const handleDelete = async (id?: number) => {
-    if (!id) return;
-    if (confirm('Bạn có chắc chắn muốn xóa ca làm này?')) {
-      await deleteShift(id);
-      import('react-hot-toast').then(m => m.toast.success('Đã xoá ca làm!'));
-    }
+  const confirmDelete = async () => {
+    if (!shiftToDelete) return;
+    await deleteShift(shiftToDelete);
+    import('react-hot-toast').then(m => m.toast.success('Đã xoá ca làm!'));
+    setShiftToDelete(null);
   };
 
   // Group shifts by Date (e.g. '28/07/2026')
@@ -171,7 +171,7 @@ export default function Statistics() {
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setEditingShift(shift)}>
                               <Edit2 size={16} />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(shift.id)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => setShiftToDelete(shift.id!)}>
                               <Trash2 size={16} />
                             </Button>
                           </div>
@@ -190,6 +190,16 @@ export default function Statistics() {
         isOpen={!!editingShift} 
         onClose={() => setEditingShift(null)} 
         shift={editingShift} 
+      />
+
+      <ConfirmModal
+        isOpen={!!shiftToDelete}
+        onClose={() => setShiftToDelete(null)}
+        onConfirm={confirmDelete}
+        title="Xóa ca làm việc"
+        description="Bạn có chắc chắn muốn xóa ca làm này? Hành động này không thể hoàn tác."
+        confirmText="Xóa ca"
+        isDanger={true}
       />
     </div>
   );
