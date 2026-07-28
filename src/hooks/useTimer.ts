@@ -11,7 +11,6 @@ const sendTimerNotification = (isStarting: boolean) => {
     icon: '/pwa-192x192.png',
     tag: 'timer-status',
     requireInteraction: isStarting, // Keeps the notification visible until user interacts if supported
-    actions: isStarting ? [{ action: 'stop-timer', title: '⏹️ Kết thúc làm việc' }] : []
   } as NotificationOptions;
 
   if (Notification.permission === 'granted') {
