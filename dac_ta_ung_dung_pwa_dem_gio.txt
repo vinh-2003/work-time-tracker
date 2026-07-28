@@ -1,0 +1,115 @@
+================================================================================
+          ĐẶC TẢ CHI TIẾT KỸ THUẬT VÀ GIAO DIỆN ỨNG DỤNG PWA ĐẾM GIỜ LÀM VIỆC
+================================================================================
+
+TÊN DỰ ÁN: Work Time Tracker PWA (Ứng dụng Đếm Giờ Làm Việc & Tính Lương Cục Bộ)
+MỤC TIÊU DỰ ÁN:
+  - Cung cấp giải pháp đếm giờ làm việc, tự động tính lương theo giờ cực kỳ đơn giản,
+    thân thiện với người trung niên và người làm việc tự do.
+  - Tối ưu chi phí vận hành ở mức 0 VNĐ (Không tốn phí Server, không phí đưa lên Store).
+  - Hoạt động mượt mà Offline, cài đặt trực tiếp lên Màn hình chính điện thoại (PWA).
+  - Bảo đảm riêng tư tuyệt đối: Dữ liệu lưu 100% trên máy người dùng, không sợ lộ/lọt.
+
+--------------------------------------------------------------------------------
+1. KIẾN TRÚC CÔNG NGHỆ & TỐI ƯU CHI PHÍ ($0)
+--------------------------------------------------------------------------------
+- Frontend Framework: React.js hoặc Vue.js (kết hợp với Vite để tối ưu tốc độ).
+- Styling & UI: Tailwind CSS (Hỗ trợ cấu hình màu sắc, Theme sáng/tối và chế độ chữ to).
+- PWA Core: `vite-plugin-pwa`
+  + Tự động khởi tạo Web App Manifest (`manifest.json`) và Service Worker.
+  + Hỗ trợ bộ nhớ đệm (Cache) để ứng dụng mở tức thì ngay cả khi mất mạng.
+- Cơ sở dữ liệu (Database): `Dexie.js` (Wrapper cho IndexedDB của trình duyệt)
+  + Lưu trữ cục bộ toàn bộ danh sách ca làm, thông tin cá nhân và đơn giá.
+  + Không hạn chế dung lượng lưu trữ như LocalStorage.
+- Thư viện phụ trợ:
+  + `dayjs`: Xử lý cộng trừ thời gian, tính toán khoảng giờ và định dạng tiền tệ.
+  + `lucide-react` / `lucide-vue-next`: Bộ icon giao diện tối giản, rõ nét.
+- Native Browser APIs:
+  + `navigator.share` (Web Share API): Chia sẻ trực tiếp file sao lưu (.json) qua Zalo.
+  + `Notification API`: Ghim thông báo thời gian thực trên thanh trạng thái điện thoại.
+  + `Clipboard API`: Tự động sao chép Bảng kê lương dạng text để dán gửi Zalo.
+  + `Vibration API`: Phản hồi rung nhẹ khi bấm nút (Haptic feedback).
+- Hosting & Tên miền: Vercel / Netlify / Cloudflare Pages
+  + Miễn phí 100%, hỗ trợ HTTPS (bắt buộc đối với PWA).
+
+--------------------------------------------------------------------------------
+2. CẤU TRÚC GIAO DIỆN & TRẢI NGHIỆM NGHƯỜI DÙNG (UI/UX)
+--------------------------------------------------------------------------------
+Giao diện ứng dụng gồm 3 Tab chính nằm ở thanh điều hướng cố định dưới đáy màn hình (Bottom Navigation Bar):
+
+[ TAB 1: CÔNG VIỆC (Màn hình chính) ]
+- Bộ đếm giờ tự động:
+  + Đồng hồ đếm thời gian thực (Giờ : Phút : Giây) hiển thị cực to ở trung tâm.
+  + Hiển thị số tiền tạm tính theo thời gian thực (dựa vào đơn giá hiện tại).
+  + Nút bấm trạng thái chính (Cực đại, bo tròn, màu tương phản cao):
+    * Khi dừng: Màu Xanh Lá Đậm - Nhãn "BẤM ĐỂ BẮT ĐẦU".
+    * Khi đang đếm: Màu Đỏ / Cam Đậm - Nhãn "BẤM ĐỂ KẾT THÚC".
+  + Phản hồi haptic (rung nhẹ + tiếng tít ngắn) khi bấm nút.
+- Nút "Thêm ca làm thủ công" (+):
+  + Phục vụ trường hợp quên bấm đếm giờ.
+  + Cho phép chọn: Ngày làm, Giờ bắt đầu, Giờ kết thúc, Đơn giá ca đó, Ghi chú.
+  + Hỗ trợ nút chỉnh nhanh thời gian: `[-15p]`, `[+15p]`, `[-30p]`, `[+30p]`.
+- Cảnh báo thông minh:
+  + Tự động phát hiện và nhắc nhở nếu bộ đếm chạy liên tục quá 10 - 12 tiếng (gợi ý sửa lại giờ kết thúc do người dùng quên bấm ngắt).
+
+[ TAB 2: THỐNG KÊ & BẢNG KÊ LƯƠNG ]
+- Bộ lọc thời gian: Tuần này / Tháng này / Tùy chọn tháng trong quá khứ.
+- Thẻ Tổng quan (Summary Cards):
+  + Tổng số ca làm việc.
+  + Tổng thời gian làm (Giờ + Phút).
+  + Tổng số tiền công thu được.
+- Danh sách lịch sử ca làm:
+  + Liệt kê theo thứ tự thời gian gần nhất.
+  + Mỗi dòng hiển thị: Ngày, khoảng giờ, tổng số tiếng, đơn giá áp dụng, tổng tiền.
+  + Tích hợp nút Sửa (✏️) và Xóa (🗑️) cho từng ca làm.
+- Tính năng "Xuất Bảng kê Zalo":
+  + Bấm nút "Xuất bảng kê" -> Tự động tổng hợp dữ liệu thành định dạng văn bản:
+    -------------------------------------------
+    📝 BẢNG KÊ CÔNG LÀM VIỆC
+    👤 Họ tên: [Tên người dùng]
+    💳 STK: [Thông tin ngân hàng]
+    📅 Kỳ công: [Tháng/Năm]
+    -------------------------------------------
+    • Tổng số ca: [X] ca
+    • Tổng thời gian: [X] giờ [Y] phút
+    💰 TỔNG TIỀN: [Z] VNĐ
+    -------------------------------------------
+  + Tự động sao chép vào Khay nhớ tạm (Clipboard) hoặc gọi app Zalo để dán gửi.
+
+[ TAB 3: CÀI ĐẶT (Settings) ]
+1. Thông tin cá nhân:
+   - Họ và tên, Số điện thoại, Thông tin tài khoản ngân hàng (phục vụ xuất bảng kê).
+2. Đơn giá làm việc mặc định:
+   - Cho phép nhập đơn giá tiền/giờ mới (ví dụ: 45.000 VNĐ/giờ).
+3. Tùy chỉnh Chủ đề (Theme):
+   - ☀️ Sáng (Light Mode): Nền sáng, tương phản tiêu chuẩn.
+   - 🌙 Tối (Dark Mode): Nền tối, bảo vệ mắt, tiết kiệm pin.
+   - 👵 Chữ To & Tương Phản Cao (Senior Mode): Phông chữ đậm, kích thước 120%, nút bấm nổi bật dành cho người mắt kém.
+4. Sao lưu & Khôi phục dữ liệu:
+   - Nút "Sao lưu dữ liệu (Gửi Zalo)": Đóng gói dữ liệu ra file `.json` -> Gọi Web Share API (`navigator.share`) để mở bảng chia sẻ hệ thống -> Người dùng chọn gửi vào "Cloud của tôi" trên Zalo.
+   - Nút "Khôi phục dữ liệu từ File": Cho phép nạp lại file `.json` khi đổi điện thoại mới.
+
+--------------------------------------------------------------------------------
+3. QUẢN LÝ DỮ LIỆU & QUY TRÌNH XỬ LÝ (BUSINESS LOGIC)
+--------------------------------------------------------------------------------
+- Cơ chế "Đóng băng đơn giá" (Rate Snapshot):
+  + Khi kết thúc một ca làm việc, hệ thống lưu lại chính xác số tiền/giờ tại thời điểm đó cùng bản ghi.
+  + Việc thay đổi "Đơn giá mặc định" trong Cài đặt chỉ áp dụng cho các ca làm việc trong tương lai, KHÔNG làm thay đổi tổng tiền của các ca làm trong quá khứ.
+- Luồng Onboarding (Mở app lần đầu):
+  + Hiển thị màn hình thiết lập nhanh 30 giây: Nhập Tên -> Nhập Đơn giá/giờ mặc định -> Nhập STK Ngân hàng.
+  + Lưu thông tin vào IndexedDB và chuyển thẳng sang Màn hình Công việc.
+
+--------------------------------------------------------------------------------
+4. BÍ QUYẾT TỐI ƯU PWA & THÔNG BÁO HỆ THỐNG
+--------------------------------------------------------------------------------
+1. Ghim thông báo trên Thanh trạng thái (Notification Shade):
+  - Khi bấm "Bắt đầu làm", Service Worker sẽ tạo một Notification cố định có `tag: 'work-timer'`.
+  - Cập nhật nội dung thông báo 1 phút/lần: "⏱️ Đang đếm: 01 giờ 25 phút (Tạm tính: 141.000đ)".
+  - Tích hợp nút hành động "🛑 KẾT THÚC" ngay trên thông báo để dừng đếm mà không cần mở app.
+2. Chấm thông báo trên Icon (App Badging API):
+  - Hiển thị chấm đỏ hoặc badge con số trên góc biểu tượng app khi bộ đếm đang hoạt động.
+  - Xóa badge khi kết thúc ca làm.
+
+================================================================================
+                             HẾT BẢN ĐẶC TẢ
+================================================================================
