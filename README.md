@@ -3,7 +3,7 @@
 **Work Time Tracker** là một ứng dụng PWA (Progressive Web App) đếm giờ làm việc tự động và tính toán thu nhập cục bộ. Được thiết kế tối giản, thân thiện với người dùng trung niên và người làm nghề tự do (Freelancer), ứng dụng hoạt động 100% Offline, bảo mật dữ liệu tuyệt đối trên thiết bị cá nhân và hoàn toàn miễn phí chi phí vận hành.
 
 ![Cấu trúc Dự án](https://img.shields.io/badge/Architecture-FSD_Inspired-blue)
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)
 ![Dexie.js](https://img.shields.io/badge/Database-IndexedDB_(Dexie)-F5A623)
@@ -12,18 +12,24 @@
 
 - **Chạy Ngoại tuyến (Offline-First):** Nhờ sức mạnh của Service Worker và IndexedDB, ứng dụng vẫn hoạt động trơn tru ngay cả khi không có kết nối Internet.
 - **Tính Lương Theo Giờ:** Chỉ cần thiết lập đơn giá/giờ, hệ thống sẽ tự động tính toán tổng số tiền dựa trên thời gian làm việc thực tế.
-- **Giao Diện Linh Hoạt:** Hỗ trợ Chế độ Sáng (Light), Chế độ Tối (Dark) và đặc biệt là **Chế độ Chữ To (Senior Mode)** dành riêng cho người lớn tuổi.
-- **An Toàn Dữ Liệu:** Toàn bộ thông tin cá nhân và lịch sử làm việc được lưu trên trình duyệt của bạn (Local). Không có bất kỳ dữ liệu nào được gửi lên server bên ngoài.
-- **Xuất Báo Cáo Thông Minh:** Cung cấp chức năng tạo Bảng Kê Lương chi tiết dưới dạng văn bản và tự động sao chép hoặc chuyển trực tiếp sang ứng dụng Zalo để báo cáo cho khách hàng/chủ thầu.
 - **Cơ Chế "Đóng Băng Đơn Giá":** Việc thay đổi đơn giá mới chỉ áp dụng cho tương lai, không làm thay đổi lịch sử tính toán của các ca làm việc trong quá khứ.
-- **Thêm Ca Thủ Công:** Dễ dàng bổ sung ca làm bằng tay với các nút tăng giảm nhanh thời gian (+-15 phút) nếu bạn vô tình quên bật đồng hồ.
+- **Giao Diện Linh Hoạt & Trực Quan:** Hỗ trợ Chế độ Sáng (Light), Chế độ Tối (Dark), và **Chế độ Chữ To (Senior Mode)**. Tích hợp hệ thống thông báo Toast mượt mà cho mọi thao tác.
+- **Xuất Báo Cáo Chuyên Nghiệp (PDF):** Tự động khởi tạo báo cáo tài chính/bảng lương dạng PDF (với Font tiếng Việt đầy đủ) cực kỳ chuyên nghiệp. Hỗ trợ xuất theo Ngày, Tuần, Tháng hoặc khoảng thời gian Tuỳ chỉnh.
+- **Bảng Điều Khiển Phân Tích (Analytics Dashboard):**
+  - Thanh tìm kiếm ca làm siêu tốc (Real-time filtering).
+  - Biểu đồ **Tần suất làm việc** dạng Heatmap (như GitHub Contributions).
+  - Biểu đồ **Phân bổ thời gian** làm việc các ngày trong tuần.
+  - Biểu đồ **Cơ cấu thu nhập** theo đầu việc (Ghi chú).
+- **Sao Lưu & Khôi Phục (Backup/Restore):** Dễ dàng xuất toàn bộ cơ sở dữ liệu ra file `.json` để lưu trữ, bảo toàn dữ liệu khi đổi thiết bị.
+- **Bảo Mật Tối Đa:** Toàn bộ thông tin cá nhân và lịch sử làm việc được lưu trên trình duyệt của bạn (Local). Không có bất kỳ dữ liệu nào được gửi lên server bên ngoài.
 
 ## 🛠️ Công nghệ sử dụng
 
 - **Khung giao diện (Framework):** React.js + TypeScript + Vite.
 - **Thư viện UI/UX:** Tailwind CSS, Lucide React (bộ icon).
 - **Cơ sở dữ liệu cục bộ (Local DB):** Dexie.js (trình bao bọc mạnh mẽ cho IndexedDB).
-- **Xử lý thời gian:** Day.js.
+- **Phân tích & Biểu đồ:** Recharts, React Activity Calendar.
+- **Báo cáo & Tiện ích:** jsPDF & jsPDF-AutoTable (Xuất PDF), Day.js (Xử lý thời gian), React Hot Toast (Thông báo).
 - **PWA Tooling:** `vite-plugin-pwa` (Tạo Web App Manifest, Service Worker và xử lý bộ nhớ đệm).
 
 ## 🚀 Hướng dẫn Cài đặt & Chạy cục bộ
