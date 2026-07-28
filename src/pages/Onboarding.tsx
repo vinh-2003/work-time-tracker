@@ -3,6 +3,7 @@ import { ArrowRight, Wallet, User, Building2 } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { formatCurrency } from '../lib/utils';
 
 export default function Onboarding() {
   const { updateProfile } = useProfile();
@@ -48,11 +49,12 @@ export default function Onboarding() {
             <label className="text-sm font-medium">Đơn giá / giờ (VNĐ)</label>
             <Input
               icon={<Wallet />}
-              type="number"
+              type="text"
+              inputMode="numeric"
               required
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
-              placeholder="Ví dụ: 45000"
+              value={rate ? formatCurrency(rate) : ''}
+              onChange={(e) => setRate(e.target.value.replace(/\D/g, ''))}
+              placeholder="Ví dụ: 45.000"
             />
           </div>
 

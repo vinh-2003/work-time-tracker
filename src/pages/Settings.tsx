@@ -4,7 +4,7 @@ import { useProfile } from '../hooks/useProfile';
 import { useShifts } from '../hooks/useShifts';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { cn } from '../lib/utils';
+import { cn, formatCurrency } from '../lib/utils';
 import db from '../db/database';
 
 export default function Settings() {
@@ -117,9 +117,10 @@ export default function Settings() {
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Đơn giá mặc định / giờ (VNĐ)</label>
               <Input 
-                type="number" 
-                value={rate}
-                onChange={(e) => setRate(e.target.value)}
+                type="text"
+                inputMode="numeric"
+                value={rate ? formatCurrency(rate) : ''}
+                onChange={(e) => setRate(e.target.value.replace(/\D/g, ''))}
               />
             </div>
             

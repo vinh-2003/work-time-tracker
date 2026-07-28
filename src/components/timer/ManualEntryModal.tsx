@@ -5,6 +5,7 @@ import { useShifts } from '../../hooks/useShifts';
 import { useProfile } from '../../hooks/useProfile';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { formatCurrency } from '../../lib/utils';
 
 interface Props {
   isOpen: boolean;
@@ -120,9 +121,10 @@ export default function ManualEntryModal({ isOpen, onClose }: Props) {
           <div className="space-y-1">
             <label className="text-sm font-medium">Đơn giá / giờ</label>
             <Input 
-              type="number" 
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
+              type="text"
+              inputMode="numeric"
+              value={rate ? formatCurrency(rate) : ''}
+              onChange={(e) => setRate(e.target.value.replace(/\D/g, ''))}
               required
             />
           </div>
