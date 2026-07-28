@@ -94,7 +94,8 @@ export default function ManualEntryModal({ isOpen, onClose }: Props) {
       totalAmount,
       note
     });
-
+    
+    import('react-hot-toast').then(m => m.toast.success('Thêm ca làm thành công!'));
     onClose();
   };
 

@@ -7,6 +7,7 @@ import Work from './pages/Work';
 import Statistics from './pages/Statistics';
 import Settings from './pages/Settings';
 import Onboarding from './pages/Onboarding';
+import { Toaster } from 'react-hot-toast';
 
 function App() {
   const [isInitializing, setIsInitializing] = useState(true);
@@ -77,6 +78,7 @@ function App() {
           </Route>
         )}
       </Routes>
+      <Toaster position="top-center" toastOptions={{ className: 'text-sm font-medium rounded-xl shadow-lg' }} />
     </BrowserRouter>
   );
 }

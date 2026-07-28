@@ -30,7 +30,7 @@ export default function Settings() {
       defaultRate: Number(rate) || 0,
       bankInfo: bank,
     });
-    alert('Đã lưu cài đặt!');
+    import('react-hot-toast').then(m => m.toast.success('Đã lưu cài đặt!'));
   };
 
   const exportData = async () => {
@@ -93,11 +93,13 @@ export default function Settings() {
         await updateProfile(data.profile);
       }
       
-      alert('Đã khôi phục dữ liệu thành công!');
-      window.location.reload(); 
+      import('react-hot-toast').then(m => m.toast.success('Đã khôi phục dữ liệu thành công!'));
+      setTimeout(() => {
+        window.location.reload(); 
+      }, 1000);
     } catch (err) {
       console.error('Error importing data', err);
-      alert('File không hợp lệ hoặc lỗi trong quá trình khôi phục!');
+      import('react-hot-toast').then(m => m.toast.error('File không hợp lệ hoặc bị lỗi!'));
     }
     
     if (fileInputRef.current) {

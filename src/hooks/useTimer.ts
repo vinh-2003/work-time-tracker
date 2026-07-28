@@ -82,6 +82,7 @@ export function useTimer() {
         currentStartTime: null
       });
       sendTimerNotification(false);
+      import('react-hot-toast').then(m => m.toast.success('Đã lưu ca làm việc!'));
     } else {
       // Start tracking
       const now = Date.now();
@@ -93,7 +94,7 @@ export function useTimer() {
       });
 
       if (hasOverlap) {
-        alert('Thời điểm hiện tại đang bị trùng với một ca làm trước đó. Vui lòng kiểm tra lại!');
+        import('react-hot-toast').then(m => m.toast.error('Thời điểm hiện tại đang bị trùng với một ca làm trước đó!'));
         return;
       }
 

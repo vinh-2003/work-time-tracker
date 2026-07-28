@@ -102,6 +102,6 @@ export const exportToPDF = async (shifts: Shift[], profile: UserProfile, periodT
     }
   } catch (error) {
     console.error('Lỗi khi xuất PDF:', error);
-    alert('Có lỗi xảy ra khi tạo PDF. Vui lòng thử lại!');
+    import('react-hot-toast').then(m => m.toast.error('Có lỗi xảy ra khi tạo PDF!'));
   }
 };

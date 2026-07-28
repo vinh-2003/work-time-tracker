@@ -104,6 +104,7 @@ export default function EditShiftModal({ isOpen, onClose, shift }: Props) {
       note
     });
 
+    import('react-hot-toast').then(m => m.toast.success('Cập nhật ca làm thành công!'));
     onClose();
   };
 
