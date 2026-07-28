@@ -11,11 +11,12 @@ import { Card, CardContent } from '../ui/Card';
 
 interface Props {
   shifts: Shift[];
+  filter: 'week' | 'month' | 'all';
 }
 
 const PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
-export default function StatisticsCharts({ shifts }: Props) {
+export default function StatisticsCharts({ shifts, filter }: Props) {
   // 1. Dữ liệu cho BarChart (Theo thứ trong tuần)
   const barData = useMemo(() => {
     const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -58,7 +59,7 @@ export default function StatisticsCharts({ shifts }: Props) {
       
       return {
         date,
-        count: Math.round(hours * 10) / 10,
+        count: Math.round(hours),
         level,
       };
     }).sort((a, b) => a.date.localeCompare(b.date));
@@ -93,29 +94,33 @@ export default function StatisticsCharts({ shifts }: Props) {
   return (
     <div className="space-y-6 mb-8 fade-in">
       {/* Activity Heatmap */}
-      <Card>
-        <CardContent className="p-4">
-          <h3 className="text-sm font-semibold mb-4 text-foreground/80">Tần suất làm việc (1 năm qua)</h3>
-          <div className="overflow-x-auto pb-2 flex justify-center">
-            <ActivityCalendar 
-              data={activityData.length > 0 ? activityData : [{ date: dayjs().format('YYYY-MM-DD'), count: 0, level: 0 }]}
-              theme={{
-                light: ['#f1f5f9', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'],
-                dark: ['#1e293b', '#0369a1', '#0284c7', '#0ea5e9', '#38bdf8'],
-              }}
-              labels={{
-                months: ['Thg1', 'Thg2', 'Thg3', 'Thg4', 'Thg5', 'Thg6', 'Thg7', 'Thg8', 'Thg9', 'Thg10', 'Thg11', 'Thg12'],
-                weekdays: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
-                totalCount: '{{count}} giờ làm việc trong năm',
-                legend: { less: 'Ít', more: 'Nhiều' }
-              }}
-              blockSize={12}
-              blockMargin={4}
-              fontSize={12}
-            />
-          </div>
-        </CardContent>
-      </Card>
+      {filter !== 'week' && (
+        <Card>
+          <CardContent className="p-4">
+            <h3 className="text-sm font-semibold mb-4 text-foreground/80">
+              {filter === 'month' ? 'Tần suất làm việc (Tháng này)' : 'Tần suất làm việc (1 năm qua)'}
+            </h3>
+            <div className="overflow-x-auto pb-2 flex justify-center">
+              <ActivityCalendar 
+                data={activityData.length > 0 ? activityData : [{ date: dayjs().format('YYYY-MM-DD'), count: 0, level: 0 }]}
+                theme={{
+                  light: ['#f1f5f9', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'],
+                  dark: ['#1e293b', '#0369a1', '#0284c7', '#0ea5e9', '#38bdf8'],
+                }}
+                labels={{
+                  months: ['Thg1', 'Thg2', 'Thg3', 'Thg4', 'Thg5', 'Thg6', 'Thg7', 'Thg8', 'Thg9', 'Thg10', 'Thg11', 'Thg12'],
+                  weekdays: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+                  totalCount: '{{count}} giờ làm việc',
+                  legend: { less: 'Ít', more: 'Nhiều' }
+                }}
+                blockSize={12}
+                blockMargin={4}
+                fontSize={12}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Bar Chart */}
@@ -123,7 +128,7 @@ export default function StatisticsCharts({ shifts }: Props) {
           <CardContent className="p-4 h-[250px]">
             <h3 className="text-sm font-semibold mb-4 text-foreground/80">Thời gian làm (Giờ)</h3>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={barData} margin={{ top: 0, right: 0, left: -25, bottom: 0 }}>
+              <BarChart data={barData} margin={{ top: 10, right: 10, left: -25, bottom: 5 }}>
                 <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip 
