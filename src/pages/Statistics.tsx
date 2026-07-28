@@ -27,6 +27,7 @@ export default function Statistics() {
     if (!id) return;
     if (confirm('Bạn có chắc chắn muốn xóa ca làm này?')) {
       await deleteShift(id);
+      import('react-hot-toast').then(m => m.toast.success('Đã xoá ca làm!'));
     }
   };
 

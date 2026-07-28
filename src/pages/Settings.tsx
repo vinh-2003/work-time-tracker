@@ -195,7 +195,11 @@ export default function Settings() {
             </button>
             
             <button 
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                if (confirm('CẢNH BÁO: Việc khôi phục sẽ xóa TOÀN BỘ dữ liệu hiện tại của bạn và thay thế bằng dữ liệu từ file.\n\nBạn có chắc chắn muốn tiếp tục?')) {
+                  fileInputRef.current?.click();
+                }
+              }}
               className="flex items-center justify-between w-full p-4 rounded-xl border border-border bg-card hover:bg-muted/50 transition-colors"
             >
               <div className="flex items-center gap-3">
