@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
 import { Calendar, Clock, DollarSign, Share2, Trash2, Edit2 } from 'lucide-react';
 import { useShifts } from '../hooks/useShifts';
@@ -7,12 +7,16 @@ import { exportToZalo } from '../utils/exportBiller';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent } from '../components/ui/Card';
 import { cn, formatCurrency } from '../lib/utils';
+import EditShiftModal from '../components/timer/EditShiftModal';
+import type { Shift } from '../db/database';
 
 export default function Statistics() {
   const [filter, setFilter] = useState<'week' | 'month' | 'all'>('month');
   
   const { shifts, stats, deleteShift } = useShifts(filter);
   const { profile } = useProfile();
+
+  const [editingShift, setEditingShift] = useState<Shift | null>(null);
 
   const handleExport = () => {
     if (!profile) return;
@@ -26,6 +30,21 @@ export default function Statistics() {
       await deleteShift(id);
     }
   };
+
+  // Group shifts by Date (e.g. '28/07/2026')
+  const groupedShifts = useMemo(() => {
+    const groups: Record<string, Shift[]> = {};
+    shifts.forEach(shift => {
+      const dateStr = dayjs(shift.startTime).format('DD/MM/YYYY');
+      if (!groups[dateStr]) {
+        groups[dateStr] = [];
+      }
+      groups[dateStr].push(shift);
+    });
+    return groups;
+  }, [shifts]);
+
+  const groupKeys = Object.keys(groupedShifts);
 
   return (
     <div className="flex flex-col h-full fade-in pt-2">
@@ -93,59 +112,85 @@ export default function Statistics() {
         </Card>
       </div>
 
-      {/* List */}
+      {/* List Grouped by Date */}
       <div>
         <h2 className="text-lg font-semibold mb-4 text-foreground">Lịch sử ca làm</h2>
-        <div className="space-y-3 pb-20">
-          {shifts.length === 0 ? (
+        <div className="space-y-6 pb-20">
+          {groupKeys.length === 0 ? (
             <div className="text-center py-10 text-muted-foreground">
               Chưa có dữ liệu cho khoảng thời gian này
             </div>
           ) : (
-            shifts.map((shift) => (
-              <Card key={shift.id}>
-                <CardContent className="p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <div className="font-semibold text-base">{dayjs(shift.startTime).format('DD/MM/YYYY')}</div>
-                      <div className="text-sm text-muted-foreground mt-0.5">
-                        {dayjs(shift.startTime).format('HH:mm')} - {shift.endTime ? dayjs(shift.endTime).format('HH:mm') : 'Đang chạy'}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-bold text-primary text-lg">
-                        {formatCurrency(shift.totalAmount)} đ
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-0.5">
-                        {formatCurrency(shift.rate)} đ/h
-                      </div>
+            groupKeys.map((dateStr) => {
+              const dayShifts = groupedShifts[dateStr];
+              
+              // Caculate day totals
+              let dayTotal = 0;
+              let dayDuration = 0;
+              dayShifts.forEach(s => {
+                dayTotal += s.totalAmount;
+                dayDuration += s.durationMinutes;
+              });
+
+              return (
+                <div key={dateStr} className="space-y-3">
+                  <div className="flex justify-between items-end border-b border-border pb-1">
+                    <h3 className="font-semibold text-foreground">{dateStr}</h3>
+                    <div className="text-xs font-medium text-muted-foreground">
+                      {Math.floor(dayDuration / 60)}h {dayDuration % 60}m • <span className="text-primary font-bold">{formatCurrency(dayTotal)}đ</span>
                     </div>
                   </div>
                   
-                  <div className="flex justify-between items-center mt-3 pt-3 border-t border-border">
-                    <div className="text-sm font-medium bg-muted px-2.5 py-1 rounded-md">
-                      {Math.floor(shift.durationMinutes / 60)}h {shift.durationMinutes % 60}m
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => alert('Chức năng sửa đang được phát triển')}>
-                        <Edit2 size={16} />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(shift.id)}>
-                        <Trash2 size={16} />
-                      </Button>
-                    </div>
-                  </div>
-                  {shift.note && (
-                    <div className="mt-2 text-sm text-muted-foreground italic">
-                      Ghi chú: {shift.note}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))
+                  {dayShifts.map((shift) => (
+                    <Card key={shift.id}>
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-start mb-2">
+                          <div>
+                            <div className="font-semibold text-base text-foreground">
+                              {dayjs(shift.startTime).format('HH:mm')} - {shift.endTime ? dayjs(shift.endTime).format('HH:mm') : 'Đang chạy'}
+                            </div>
+                            <div className="text-xs text-muted-foreground mt-0.5">
+                              {Math.floor(shift.durationMinutes / 60)}h {shift.durationMinutes % 60}m
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="font-bold text-primary text-lg">
+                              {formatCurrency(shift.totalAmount)} đ
+                            </div>
+                            <div className="text-xs text-muted-foreground mt-0.5">
+                              {formatCurrency(shift.rate)} đ/h
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-between items-center mt-3 pt-3 border-t border-border">
+                          <div className="text-sm font-medium text-muted-foreground italic truncate flex-1 pr-2">
+                            {shift.note ? `Ghi chú: ${shift.note}` : 'Không có ghi chú'}
+                          </div>
+                          <div className="flex gap-2">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setEditingShift(shift)}>
+                              <Edit2 size={16} />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(shift.id)}>
+                              <Trash2 size={16} />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              );
+            })
           )}
         </div>
       </div>
+
+      <EditShiftModal 
+        isOpen={!!editingShift} 
+        onClose={() => setEditingShift(null)} 
+        shift={editingShift} 
+      />
     </div>
   );
 }

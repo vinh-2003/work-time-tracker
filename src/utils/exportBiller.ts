@@ -1,4 +1,5 @@
 import type { Shift, UserProfile } from '../db/database';
+import { formatCurrency } from '../lib/utils';
 
 export const exportToZalo = async (shifts: Shift[], profile: UserProfile, periodText: string) => {
   const totalShifts = shifts.length;
@@ -21,7 +22,7 @@ export const exportToZalo = async (shifts: Shift[], profile: UserProfile, period
 -------------------------------------------
 • Tổng số ca: ${totalShifts} ca
 • Tổng thời gian: ${hours} giờ ${minutes} phút
-💰 TỔNG TIỀN: ${Math.floor(totalIncome).toLocaleString('vi-VN')} VNĐ
+💰 TỔNG TIỀN: ${formatCurrency(totalIncome)} VNĐ
 -------------------------------------------`;
 
   try {

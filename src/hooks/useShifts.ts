@@ -48,6 +48,10 @@ export function useShifts(filterType: 'week' | 'month' | 'all' = 'all') {
     await db.shifts.delete(id);
   };
 
+  const updateShift = async (id: number, updates: Partial<Shift>) => {
+    await db.shifts.update(id, updates);
+  };
+
   const clearAllShifts = async () => {
     await db.shifts.clear();
   };
@@ -58,6 +62,7 @@ export function useShifts(filterType: 'week' | 'month' | 'all' = 'all') {
     stats,
     isLoading,
     addShift,
+    updateShift,
     deleteShift,
     clearAllShifts
   };
