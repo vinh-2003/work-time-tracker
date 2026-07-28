@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Wallet, User, Building2 } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
+import { Button, Input } from '../components/ui';
 import { formatCurrency } from '../lib/utils';
 
 export default function Onboarding() {

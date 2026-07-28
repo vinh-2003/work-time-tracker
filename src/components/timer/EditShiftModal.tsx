@@ -2,10 +2,9 @@ import { useState, useEffect } from 'react';
 import dayjs from 'dayjs';
 import { X } from 'lucide-react';
 import { useShifts } from '../../hooks/useShifts';
-import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
+import { Button, Input } from '../ui';
 import { formatCurrency } from '../../lib/utils';
-import type { Shift } from '../../db/database';
+import type { Shift } from '../../types';
 
 interface Props {
   isOpen: boolean;

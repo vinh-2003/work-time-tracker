@@ -2,8 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Save, Download, Upload, Moon, Sun, MonitorSmartphone } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
 import { useShifts } from '../hooks/useShifts';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
+import { Button, Input } from '../components/ui';
 import { cn, formatCurrency } from '../lib/utils';
 import db from '../db/database';
 

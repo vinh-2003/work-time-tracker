@@ -3,12 +3,11 @@ import dayjs from 'dayjs';
 import { Calendar, Clock, DollarSign, Share2, Trash2, Edit2 } from 'lucide-react';
 import { useShifts } from '../hooks/useShifts';
 import { useProfile } from '../hooks/useProfile';
-import { exportToZalo } from '../utils/exportBiller';
-import { Button } from '../components/ui/Button';
-import { Card, CardContent } from '../components/ui/Card';
+import { exportToZalo } from '../lib/exportBiller';
+import { Button, Card, CardContent } from '../components/ui';
 import { cn, formatCurrency } from '../lib/utils';
 import EditShiftModal from '../components/timer/EditShiftModal';
-import type { Shift } from '../db/database';
+import type { Shift } from '../types';
 
 export default function Statistics() {
   const [filter, setFilter] = useState<'week' | 'month' | 'all'>('month');

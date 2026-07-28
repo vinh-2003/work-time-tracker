@@ -1,4 +1,4 @@
-import type { Shift, UserProfile } from '../db/database';
+import type { Shift, UserProfile } from '../types';
 import { formatCurrency } from '../lib/utils';
 
 export const exportToZalo = async (shifts: Shift[], profile: UserProfile, periodText: string) => {

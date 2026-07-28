@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTimer } from '../hooks/useTimer';
 import { Play, Square, Plus, AlertCircle } from 'lucide-react';
 import { cn, formatCurrency } from '../lib/utils';
-import { Button } from '../components/ui/Button';
+import { Button } from '../components/ui';
 import ManualEntryModal from '../components/timer/ManualEntryModal';
 
 export default function Work() {

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import db, { type UserProfile } from '../db/database';
+import db from '../db/database';
+import type { UserProfile } from '../types';
 
 export function useProfile() {
   const profile = useLiveQuery(() => db.userProfile.get('me'));

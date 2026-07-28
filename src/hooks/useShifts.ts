@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import db, { type Shift } from '../db/database';
+import db from '../db/database';
+import type { Shift } from '../types';
 import dayjs from 'dayjs';
 
 export function useShifts(filterType: 'week' | 'month' | 'all' = 'all') {
