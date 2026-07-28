@@ -14,13 +14,14 @@ interface Props {
 }
 
 export default function EditShiftModal({ isOpen, onClose, shift }: Props) {
-  const { updateShift } = useShifts();
+  const { updateShift, allShifts } = useShifts('all');
   
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [rate, setRate] = useState('');
   const [note, setNote] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (shift && isOpen) {
@@ -32,6 +33,7 @@ export default function EditShiftModal({ isOpen, onClose, shift }: Props) {
       setEndTime(sEnd.format('HH:mm'));
       setRate(shift.rate.toString());
       setNote(shift.note || '');
+      setError('');
     }
   }, [shift, isOpen]);
 
@@ -49,6 +51,7 @@ export default function EditShiftModal({ isOpen, onClose, shift }: Props) {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     if (!shift.id) return;
     
     const startObj = dayjs(`${date} ${startTime}`);
@@ -59,6 +62,31 @@ export default function EditShiftModal({ isOpen, onClose, shift }: Props) {
     }
 
     const durationMs = endObj.valueOf() - startObj.valueOf();
+    if (durationMs <= 0) {
+      setError('Khoảng thời gian không hợp lệ.');
+      return;
+    }
+    if (durationMs > 24 * 60 * 60 * 1000) {
+      setError('Một ca làm không thể vượt quá 24 giờ.');
+      return;
+    }
+
+    // Check overlap
+    const newStart = startObj.valueOf();
+    const newEnd = endObj.valueOf();
+    
+    const hasOverlap = allShifts.some(existing => {
+      if (existing.id === shift.id) return false;
+      const exStart = existing.startTime;
+      const exEnd = existing.endTime || Date.now();
+      return (newStart < exEnd) && (newEnd > exStart);
+    });
+
+    if (hasOverlap) {
+      setError('Khoảng thời gian này bị trùng lặp với một ca làm khác!');
+      return;
+    }
+
     const durationMinutes = Math.floor(durationMs / 60000);
     const numericRate = Number(rate) || 0;
     const totalAmount = (durationMinutes / 60) * numericRate;
@@ -86,6 +114,11 @@ export default function EditShiftModal({ isOpen, onClose, shift }: Props) {
         </div>
         
         <form onSubmit={handleSave} className="p-4 space-y-4">
+          {error && (
+            <div className="p-2 bg-destructive/15 text-destructive text-sm font-medium rounded-md">
+              {error}
+            </div>
+          )}
           <div className="space-y-1">
             <label className="text-sm font-medium">Ngày làm việc</label>
             <Input 

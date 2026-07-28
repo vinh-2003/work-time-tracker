@@ -13,20 +13,22 @@ interface Props {
 }
 
 export default function ManualEntryModal({ isOpen, onClose }: Props) {
+  const { addShift, allShifts } = useShifts('all');
   const { profile } = useProfile();
-  const { addShift } = useShifts();
   
   const [date, setDate] = useState(dayjs().format('YYYY-MM-DD'));
-  const [startTime, setStartTime] = useState(dayjs().subtract(1, 'hour').format('HH:mm'));
-  const [endTime, setEndTime] = useState(dayjs().format('HH:mm'));
+  const [startTime, setStartTime] = useState(dayjs().format('HH:mm'));
+  const [endTime, setEndTime] = useState(dayjs().add(1, 'hour').format('HH:mm'));
   const [rate, setRate] = useState('');
   const [note, setNote] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (profile?.defaultRate && !rate) {
+    if (isOpen && profile) {
       setRate(profile.defaultRate.toString());
+      setError('');
     }
-  }, [profile, rate]);
+  }, [isOpen, profile]);
 
   if (!isOpen) return null;
 
@@ -42,6 +44,7 @@ export default function ManualEntryModal({ isOpen, onClose }: Props) {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     
     const startObj = dayjs(`${date} ${startTime}`);
     let endObj = dayjs(`${date} ${endTime}`);
@@ -51,6 +54,30 @@ export default function ManualEntryModal({ isOpen, onClose }: Props) {
     }
 
     const durationMs = endObj.valueOf() - startObj.valueOf();
+    if (durationMs <= 0) {
+      setError('Khoảng thời gian không hợp lệ.');
+      return;
+    }
+    if (durationMs > 24 * 60 * 60 * 1000) {
+      setError('Một ca làm không thể vượt quá 24 giờ.');
+      return;
+    }
+
+    // Check overlap
+    const newStart = startObj.valueOf();
+    const newEnd = endObj.valueOf();
+    
+    const hasOverlap = allShifts.some(existing => {
+      const exStart = existing.startTime;
+      const exEnd = existing.endTime || Date.now();
+      return (newStart < exEnd) && (newEnd > exStart);
+    });
+
+    if (hasOverlap) {
+      setError('Khoảng thời gian này bị trùng lặp với một ca làm khác!');
+      return;
+    }
+
     const durationMinutes = Math.floor(durationMs / 60000);
     const numericRate = Number(rate) || 0;
     const totalAmount = (durationMinutes / 60) * numericRate;
@@ -78,6 +105,11 @@ export default function ManualEntryModal({ isOpen, onClose }: Props) {
         </div>
         
         <form onSubmit={handleSave} className="p-4 space-y-4">
+          {error && (
+            <div className="p-2 bg-destructive/15 text-destructive text-sm font-medium rounded-md">
+              {error}
+            </div>
+          )}
           <div className="space-y-1">
             <label className="text-sm font-medium">Ngày làm việc</label>
             <Input 
