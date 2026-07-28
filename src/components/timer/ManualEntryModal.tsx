@@ -67,6 +67,11 @@ export default function ManualEntryModal({ isOpen, onClose }: Props) {
     const newStart = startObj.valueOf();
     const newEnd = endObj.valueOf();
     
+    if (newStart > Date.now() || newEnd > Date.now()) {
+      setError('Không thể tạo ca làm việc ở tương lai.');
+      return;
+    }
+    
     const hasOverlap = allShifts.some(existing => {
       const exStart = existing.startTime;
       const exEnd = existing.endTime || Date.now();

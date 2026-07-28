@@ -11,7 +11,8 @@ const sendTimerNotification = (isStarting: boolean) => {
     icon: '/pwa-192x192.png',
     tag: 'timer-status',
     requireInteraction: isStarting, // Keeps the notification visible until user interacts if supported
-  };
+    actions: isStarting ? [{ action: 'stop-timer', title: '⏹️ Kết thúc làm việc' }] : []
+  } as NotificationOptions;
 
   if (Notification.permission === 'granted') {
     if ('serviceWorker' in navigator) {
@@ -84,9 +85,22 @@ export function useTimer() {
       sendTimerNotification(false);
     } else {
       // Start tracking
+      const now = Date.now();
+      const allShifts = await db.shifts.toArray();
+      const hasOverlap = allShifts.some(existing => {
+        const exStart = existing.startTime;
+        const exEnd = existing.endTime || now;
+        return (now <= exEnd) && (now >= exStart); // If currently overlapping
+      });
+
+      if (hasOverlap) {
+        alert('Thời điểm hiện tại đang bị trùng với một ca làm trước đó. Vui lòng kiểm tra lại!');
+        return;
+      }
+
       await db.appState.update('current_timer', {
         isTracking: true,
-        currentStartTime: Date.now()
+        currentStartTime: now
       });
       sendTimerNotification(true);
     }

@@ -74,6 +74,11 @@ export default function EditShiftModal({ isOpen, onClose, shift }: Props) {
     // Check overlap
     const newStart = startObj.valueOf();
     const newEnd = endObj.valueOf();
+
+    if (newStart > Date.now() || newEnd > Date.now()) {
+      setError('Không thể lưu ca làm việc ở tương lai.');
+      return;
+    }
     
     const hasOverlap = allShifts.some(existing => {
       if (existing.id === shift.id) return false;

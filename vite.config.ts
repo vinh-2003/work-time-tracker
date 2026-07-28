@@ -10,6 +10,9 @@ export default defineConfig({
       devOptions: {
         enabled: true
       },
+      workbox: {
+        importScripts: ['/sw-custom.js']
+      },
       manifest: {
         name: 'Work Time Tracker',
         short_name: 'Time Tracker',

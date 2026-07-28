@@ -39,6 +39,13 @@ function App() {
     }
     
     initDB();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data === 'RELOAD_DATA') {
+          window.location.reload();
+        }
+      });
+    }
   }, []);
 
   const userProfile = useLiveQuery(() => db.userProfile.get('me'));
